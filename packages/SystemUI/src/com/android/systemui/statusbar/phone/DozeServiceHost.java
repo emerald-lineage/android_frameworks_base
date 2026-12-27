@@ -292,9 +292,17 @@ public final class DozeServiceHost implements DozeHost {
 
         // When in wake-and-unlock we may not have received a change to StatusBarState
         // but we still should not be dozing, manually set to false.
-        if (mBiometricUnlockControllerLazy.get().getMode()
-                == BiometricUnlockController.MODE_WAKE_AND_DISMISS) {
+        final int unlockMode = mBiometricUnlockControllerLazy.get().getMode();
+        if (unlockMode == BiometricUnlockController.MODE_WAKE_AND_DISMISS) {
             dozing = false;
+        } else if (unlockMode == BiometricUnlockController.MODE_WAKE_AND_DISMISS_PULSING
+                && !mPowerManager.isInteractive()) {
+            // Unlocking from a pulse hides the keyguard (status bar state leaves KEYGUARD)
+            // before wakeUp() makes the device interactive. Dropping dozing here cancels the
+            // pulse, DozeMachine goes DOZE_PULSE_DONE -> DOZE and requests display STATE_OFF
+            // right before the wake, so the panel turns off and re-initializes (black flash).
+            // Keep dozing until the device is interactive or doze finishes.
+            dozing = mDozingRequested;
         }
 
         for (Callback callback : mCallbacks) {
