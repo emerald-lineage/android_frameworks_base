@@ -528,13 +528,11 @@ public class BiometricUnlockController extends KeyguardUpdateMonitorCallback imp
         mLogger.logStartWakeAndUnlock(mode);
         boolean wasDeviceInteractive = mUpdateMonitor.isDeviceInteractive();
         mMode = mode;
-        if (mMode == MODE_WAKE_AND_DISMISS_PULSING) {
-            // If we are waking the device up while we are pulsing the clock and the
-            // notifications would light up first, creating an unpleasant animation.
-            // Defer changing the screen brightness by forcing doze brightness on our window
-            // until the clock and the notifications are faded out.
-            mNotificationShadeWindowController.setForceDozeBrightness(true);
-        }
+        // emerald: do not force doze brightness while unlocking from a pulse. Otherwise
+        // DisplayPowerController overrides the brightness to the doze value for the whole
+        // keyguard fade (~0.2 s, e.g. 0.1127 -> 0.06 -> 0.1127), which is visible as a
+        // brightness dip over the whole screen after fingerprint unlock from pulse. The
+        // shade now brightens naturally with the wake ramp instead.
         // During wake and unlock, we need to draw black before waking up to avoid abrupt
         // brightness changes due to display state transitions.
         Runnable wakeUp = ()-> {
