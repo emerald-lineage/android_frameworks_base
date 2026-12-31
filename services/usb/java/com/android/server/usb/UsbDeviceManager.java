@@ -2835,11 +2835,12 @@ public class UsbDeviceManager implements ActivityTaskManagerInternal.ScreenObser
                 }
                 // Set the new USB configuration.
                 setUsbConfig(functions, chargingFunctions, operationId);
-
-                if (mBootCompleted && isUsbDataTransferActive(functions)) {
-                    // Start up dependent services.
-                    updateUsbStateBroadcastIfNeeded(functions);
-                }
+                // Do not broadcast USB_STATE here: the gadget is only being torn down and
+                // switched by the HAL at this point, so mConfigured/mConnected are still the
+                // stale values from the previous configuration (and the broadcast dedup cache
+                // would then swallow the real CONFIGURED event, leaving MtpService without a
+                // start request). Drop the cache and let the UEVENT-driven update send it.
+                mBroadcastedIntent = null;
             }
         }
 
