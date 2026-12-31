@@ -825,7 +825,7 @@ public class UsbDeviceManager implements ActivityTaskManagerInternal.ScreenObser
         private boolean mScreenLocked;
         private boolean mIsKeyguardShowing;
         private boolean mSystemReady;
-        private Intent mBroadcastedIntent;
+        protected Intent mBroadcastedIntent;
         private boolean mPendingBootBroadcast;
         private boolean mAudioSourceEnabled;
         private boolean mMidiEnabled;
