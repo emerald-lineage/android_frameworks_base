@@ -721,6 +721,14 @@ class TaskFragment extends WindowContainer<WindowContainer> {
 
         final ActivityRecord prevR = mResumedActivity;
         mResumedActivity = r;
+        if (prevR != null) {
+            MtkAppListNotifier.get().onActivityPaused(prevR,
+                    prevR.finishing || prevR.isState(ActivityRecord.State.DESTROYING,
+                            ActivityRecord.State.DESTROYED));
+        }
+        if (r != null) {
+            MtkAppListNotifier.get().onActivityResumed(r);
+        }
         final ActivityRecord topResumed = mTaskSupervisor.updateTopResumedActivityIfNeeded(reason);
         if (mResumedActivity != null && topResumed != null && topResumed.isEmbedded()
                 && topResumed.getTaskFragment().isAdjacentTo(this)
