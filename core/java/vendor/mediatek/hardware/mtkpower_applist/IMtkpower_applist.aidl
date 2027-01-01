@@ -21,6 +21,9 @@ package vendor.mediatek.hardware.mtkpower_applist;
 // declaring just the one we use keeps the transaction codes of the vendor service intact).
 // Method id 1 is binder transaction 2 (checked against BpMtkpower_applist in the vendor
 // vendor.mediatek.hardware.mtkpower_applist-V3-ndk.so and by calling it on the device).
+/**
+ * @hide
+ */
 interface IMtkpower_applist {
     oneway void notifyAppStateInfo(String packageName, String activityName, int pid,
             int activityId, int state, int uid) = 1;
